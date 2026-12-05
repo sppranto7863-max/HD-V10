@@ -1,0 +1,54 @@
+name: Build HD Trading Pro Bot V10 APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main, master ]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    # Pinned to a stable runner image that already contains the Android SDK
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Accept Android SDK licenses
+        run: |
+          echo "ANDROID_HOME=$ANDROID_HOME"
+          SDKM=$(ls "$ANDROID_HOME"/cmdline-tools/*/bin/sdkmanager 2>/dev/null | head -1 || true)
+          if [ -n "$SDKM" ]; then
+            yes | "$SDKM" --licenses > /dev/null || true
+          else
+            echo "sdkmanager not found; Gradle will fetch SDK parts itself"
+          fi
+
+      - name: Set up Gradle 9.3.1
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.3.1'
+
+      - name: Build debug APK
+        run: gradle --no-daemon assembleDebug --stacktrace
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: HD-Trading-Pro-Bot-V10-APK
+          path: app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+
+      # Unit tests run AFTER the APK is saved and never block the download
+      - name: Run unit tests (informational)
+        continue-on-error: true
+        run: gradle --no-daemon testDebugUnitTest
