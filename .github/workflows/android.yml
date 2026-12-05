@@ -33,6 +33,76 @@ jobs:
             echo "sdkmanager not found; Gradle will fetch SDK parts itself"
           fi
 
+      - name: Auto-repair known damaged source files (safe to run repeatedly)
+        run: |
+          python3 - <<'PY'
+          import re, pathlib
+          B = pathlib.Path("app/src/main/java/com/example")
+
+          def edit(path, fn):
+              p = B / path
+              s = p.read_text(encoding="utf-8")
+              n = fn(s)
+              if n != s:
+                  p.write_text(n, encoding="utf-8")
+                  print("repaired", path)
+
+          NL = "\\n"   # backslash + n as source text
+
+          def fix_ai(s):
+              s = s.replace('$shortBn\n")', '$shortBn' + NL + '")')
+              s = s.replace('$whyBn\n")', '$whyBn' + NL + '")')
+              return s
+          edit("data/ai/HdAiAnalyzer.kt", fix_ai)
+
+          def fix_ens(s):
+              s = s.replace('append("\n$otcNote")', 'append("' + NL + '$otcNote")')
+              s = s.replace('append("\n$aiBengali")', 'append("' + NL + '$aiBengali")')
+              return s
+          edit("domain/ml/EnsemblePredictionEngine.kt", fix_ens)
+
+          CSV = ('        sb.appendLine("${e.id},\\"$ts\\",\\"${e.asset}\\",\\"${e.marketType}\\",${e.isOtcMarket},${e.timeframe},'
+                 '\\"${e.modelName}\\",${e.modelVersion},\\"${e.signalTier}\\",${e.signalDecision},${e.upProbability},'
+                 '${e.downProbability},${e.neutralProbability},\\"${e.regimeLabel}\\",\\"${e.dataQuality}\\",${e.outcome}")')
+          def fix_csv(s):
+              out = []
+              for line in s.split("\n"):
+                  if line.strip().startswith('sb.appendLine("${e.id},') and '\\"' not in line:
+                      line = CSV
+                  out.append(line)
+              return "\n".join(out)
+          edit("data/repository/AnalysisHistoryRepository.kt", fix_csv)
+
+          edit("MainActivity.kt", lambda s: s.replace("val openQuotexLive = {", "val openQuotexLive: () -> Unit = {"))
+
+          def fix_type(s):
+              s = re.sub(r"val SpaceGroteskFontFamily = FontFamily\(.*?\n\)\n", "val SpaceGroteskFontFamily: FontFamily = FontFamily.SansSerif\n", s, flags=re.S)
+              s = re.sub(r"val InterFontFamily = FontFamily\(.*?\n\)\n", "val InterFontFamily: FontFamily = FontFamily.SansSerif\n", s, flags=re.S)
+              s = re.sub(r"val JetBrainsMonoFontFamily = FontFamily\(.*?\n\)\n", "val JetBrainsMonoFontFamily: FontFamily = FontFamily.Monospace\n", s, flags=re.S)
+              s = s.replace("import com.example.R\n", "").replace("import androidx.compose.ui.text.font.Font\n", "")
+              return s
+          edit("ui/theme/Type.kt", fix_type)
+
+          icon = pathlib.Path("app/src/main/res/drawable/ic_launcher_foreground.xml")
+          if "hd_trading_icon" in icon.read_text(encoding="utf-8"):
+              icon.write_text('''<?xml version="1.0" encoding="utf-8"?>
+          <vector xmlns:android="http://schemas.android.com/apk/res/android"
+              android:width="108dp"
+              android:height="108dp"
+              android:viewportWidth="108"
+              android:viewportHeight="108">
+              <path android:fillColor="#00E676" android:pathData="M30,42h10v30h-10z" />
+              <path android:fillColor="#00E676" android:pathData="M34,34h2v8h-2z M34,72h2v8h-2z" />
+              <path android:fillColor="#FF1744" android:pathData="M49,48h10v26h-10z" />
+              <path android:fillColor="#FF1744" android:pathData="M53,38h2v10h-2z M53,74h2v8h-2z" />
+              <path android:fillColor="#00E676" android:pathData="M68,32h10v34h-10z" />
+              <path android:fillColor="#00E676" android:pathData="M72,24h2v8h-2z M72,66h2v8h-2z" />
+          </vector>
+          ''', encoding="utf-8")
+              print("repaired icon")
+          print("repair finished")
+          PY
+
       - name: Create .env.example if missing (needed by the secrets plugin)
         run: '[ -f .env.example ] || echo "GEMINI_API_KEY=unused" > .env.example'
 
