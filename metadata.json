@@ -1,0 +1,6 @@
+{
+  "name": "HD Trading Pro Bot",
+  "description": "HD AI floating screen analysis trading assistant with live chart scanning, price action & SMC analysis, next-candle probability estimation, and Bengali voice guidance.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

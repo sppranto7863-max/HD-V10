@@ -1,0 +1,48 @@
+{
+  "project_info": {
+    "project_number": "164528064592",
+    "project_id": "gen-lang-client-0819165428",
+    "storage_bucket": "gen-lang-client-0819165428.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:164528064592:android:782698c27ed51a3e816955",
+        "android_client_info": {
+          "package_name": "com.aistudio.hdtradingpro.qvxnkp"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCydgj6BN7I8WCTjxcdC4RkkqvftZT0VD4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:164528064592:android:b1f7664f1480259a816955",
+        "android_client_info": {
+          "package_name": "com.aistudio.myraai.kx9v2m"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCydgj6BN7I8WCTjxcdC4RkkqvftZT0VD4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
